@@ -162,6 +162,6 @@ Contributions, bug reports, and feature proposals are welcome:
 
 <div align="center">
 
-Engineered by [**Adrián Steinoff**](https://github.com/SteinoffAdrian)
+Engineered by [**Adrián Daniel Steinoff**](https://github.com/SteinoffAdrian)
 
 </div>
