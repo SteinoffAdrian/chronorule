@@ -1,0 +1,216 @@
+<Window x:Class="ChronoRule.App.Views.HistoryDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:ChronoRule.App.Infrastructure"
+        Title="{Binding [Det_WindowTitle], Source={x:Static infra:Loc.Instance}}"
+        Width="740" Height="700"
+        MinWidth="580" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgMainBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <DockPanel LastChildFill="True" Margin="18">
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,10,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding CopiedFeedback}"
+                           Foreground="{DynamicResource SuccessBrush}"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding CopiedFeedback, Converter={StaticResource NullToVis}}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="{Binding [Det_UndoBtn], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Command="{Binding UndoLogActionsCommand}"
+                            Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}"
+                            Margin="0,0,8,0" />
+                    <Button Content="{Binding [Common_Cancel], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding CloseCommand}"
+                            MinWidth="110" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="{Binding HeaderTitle}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,14" />
+
+                <!-- Unique Tab Identifier Spotlight Card -->
+                <Border Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource PrimaryBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="{DynamicResource CardCornerRadius}"
+                        Padding="16"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Det_TabUniqueIdTitle], Source={x:Static infra:Loc.Instance}}"
+                                   FontSize="11" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{DynamicResource BgInputBrush}"
+                                    BorderBrush="{DynamicResource BorderStrongBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Padding="12,8"
+                                    Margin="0,0,10,0">
+                                <TextBox Text="{Binding UniqueTabId, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         Padding="0"
+                                         FontFamily="Consolas, Cascadia Mono, Courier New"
+                                         FontSize="15"
+                                         FontWeight="Bold"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Border>
+                            <Button Grid.Column="1"
+                                    Content="{Binding [Det_CopyTabId], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding CopyTabIdCommand}" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding [Det_TabUniqueIdHint], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10" />
+
+                        <!-- Direct Rule Creation Shortcuts -->
+                        <WrapPanel>
+                            <Button Content="{Binding [Det_UseAsTrigger], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}"
+                                    Command="{Binding UseAsTriggerCommand}"
+                                    Margin="0,0,8,4" />
+                            <Button Content="{Binding [Det_UseAsCondition], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}"
+                                    Command="{Binding UseAsConditionCommand}"
+                                    Margin="0,0,8,4" />
+                            <Button Content="{Binding [Det_UseAsAction], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}"
+                                    Command="{Binding UseAsActionCommand}"
+                                    Margin="0,0,0,4" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Condition Trace Breakdown -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasConditionTrace, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Det_ConditionTraceTitle], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsControl ItemsSource="{Binding ConditionTrace}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="26" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding StatusSymbol}" FontWeight="Bold" FontSize="14" VerticalAlignment="Top">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Passed}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Execution Route Trace Breakdown -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasExecutionTrace, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Det_ExecutionTraceTitle], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsControl ItemsSource="{Binding ExecutionTrace}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,8" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,4">
+                                                <Border DockPanel.Dock="Right" Background="{Binding Status, Converter={StaticResource StatusToBrush}}" CornerRadius="4" Padding="6,2">
+                                                    <TextBlock Text="{Binding Status, Converter={StaticResource EnumDisplay}}"
+                                                               Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource ContrastText}}"
+                                                               infra:AdaptiveContrast.AutoForeground="True"
+                                                               FontSize="10.5" FontWeight="SemiBold" />
+                                                </Border>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding BranchPath}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Message}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding OutputsPreview}" FontFamily="Consolas, Courier New" FontSize="11"
+                                                       Foreground="{DynamicResource PrimaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                       Visibility="{Binding OutputsPreview, Converter={StaticResource NullToVis}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Window / Tab Title Card -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Det_LblWindowTitle], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource KpiLabelStyle}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding WindowTitleDisplay}"
+                                   TextWrapping="Wrap"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- All Metadata Fields -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="4,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="165" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" VerticalAlignment="Top" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

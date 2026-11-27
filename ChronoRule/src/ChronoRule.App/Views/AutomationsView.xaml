@@ -1,0 +1,224 @@
+<UserControl x:Class="ChronoRule.App.Views.AutomationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ChronoRule.App.Controls"
+             xmlns:infra="clr-namespace:ChronoRule.App.Infrastructure">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding [Auto_Title], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding [Auto_Subtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="{Binding [Auto_GalleryBtn], Source={x:Static infra:Loc.Instance}}"
+                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenTemplateGalleryCommand}" Margin="0,0,6,0" />
+                <Button Content="{Binding [Diag_OpenBtn], Source={x:Static infra:Loc.Instance}}"
+                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenDiagnosticsCommand}" Margin="0,0,6,0" />
+                <Button Content="{Binding [Pkg_ImportBtn], Source={x:Static infra:Loc.Instance}}"
+                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportPackageCommand}"
+                        Visibility="{Binding HasPackageService, Converter={StaticResource BoolToVis}}" Margin="0,0,6,0" />
+                <Button Content="{Binding [Common_Refresh], Source={x:Static infra:Loc.Instance}}"
+                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" Margin="0,0,6,0" />
+                <Button Content="{Binding [Auto_NewRule], Source={x:Static infra:Loc.Instance}}"
+                        Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateRuleCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Quick Templates + Natural Language Assistant Strip -->
+        <Border Grid.Row="1" Style="{StaticResource SubtlePanelStyle}" Padding="12,9" Margin="0,0,0,12">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding [Auto_TemplatesLabel], Source={x:Static infra:Loc.Instance}}"
+                               Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Content="{Binding [Auto_TplBreak], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="BreakReminder" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_TplStudy], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="StudyMode" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_TplResume], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="WelcomeBack" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_TplNight], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="NightWindDown" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_TplTabGuard], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="TabFocusGuard" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_TplMilestone], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateFromTemplateCommand}" CommandParameter="DailyMilestoneLog" Margin="0,0,6,0" />
+                    <Button Content="{Binding [Auto_GalleryAllChip], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding OpenTemplateGalleryCommand}" />
+                </WrapPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding [Nlp_BarLabel], Source={x:Static infra:Loc.Instance}}"
+                               Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="2" Text="{Binding NlpPrompt, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{Binding [Nlp_PlaceholderHint], Source={x:Static infra:Loc.Instance}}" />
+                    <Button Grid.Column="4" Content="{Binding [Nlp_GenerateBtn], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding GenerateRuleFromNlpCommand}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Feedback Banner -->
+        <Border Grid.Row="2" Style="{StaticResource FeedbackBannerStyle}" Margin="0,0,0,12"
+                Visibility="{Binding FeedbackMessage, Converter={StaticResource NullToVis}}">
+            <TextBlock Text="{Binding FeedbackMessage}" Foreground="{DynamicResource TextFeedbackInfoBrush}" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Rules DataGrid -->
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" RowHeight="44">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding Name}" Width="165" FontWeight="SemiBold">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColName], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding PriorityText}" Width="62" FontWeight="SemiBold">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColPriority], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Width="90">
+                    <DataGridTemplateColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColState], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.ToggleRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"
+                                    Content="{Binding StateBadgeText}"
+                                    Padding="9,4" Cursor="Hand" BorderThickness="0"
+                                    Foreground="{Binding Background, RelativeSource={RelativeSource Self}, Converter={StaticResource ContrastText}}"
+                                    infra:AdaptiveContrast.AutoForeground="True"
+                                    FontSize="11.5" FontWeight="SemiBold">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Binding="{Binding TriggerSummary}" Width="*">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColTrigger], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding ActionsSummary}" Width="96">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColActions], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding LastExecutionText}" Width="120">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColLastRun], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding NextExecutionText}" Width="130">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColNextRun], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Width="375">
+                    <DataGridTemplateColumn.Header>
+                        <TextBlock Text="{Binding [Auto_ColOptions], Source={x:Static infra:Loc.Instance}}" />
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{Binding [Common_Test], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Padding="7,4" Margin="0,0,4,0"
+                                        Command="{Binding DataContext.TestRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                                <Button Content="{Binding [Sim_RowBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Padding="7,4" Margin="0,0,4,0"
+                                        Command="{Binding DataContext.SimulateRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Visibility="{Binding DataContext.HasSimulatorService, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{Binding [Pkg_ExportRowBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Padding="7,4" Margin="0,0,4,0"
+                                        Command="{Binding DataContext.ExportPackageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Visibility="{Binding DataContext.HasPackageService, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" />
+                                <Button Content="{Binding [Common_Edit], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Padding="7,4" Margin="0,0,4,0"
+                                        Command="{Binding DataContext.EditRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                                <Button Content="{Binding [Common_Duplicate], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Padding="7,4" Margin="0,0,4,0"
+                                        Command="{Binding DataContext.DuplicateRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                                <Button Content="{Binding [Common_Delete], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource DangerButtonStyle}" Padding="7,4"
+                                        Command="{Binding DataContext.DeleteRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Empty State -->
+        <Border Grid.Row="3" Style="{StaticResource EmptyStateCardStyle}"
+                VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540" Panel.ZIndex="5"
+                Visibility="{Binding IsRulesEmpty, Converter={StaticResource BoolToVis}}">
+            <StackPanel HorizontalAlignment="Center">
+                <Viewbox Width="34" Height="34" Stretch="Uniform" Margin="0,0,0,10" HorizontalAlignment="Center">
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{StaticResource Icon_EmptyRules}"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                    </Canvas>
+                </Viewbox>
+                <TextBlock Text="{Binding [Empty_AutomationsTitle], Source={x:Static infra:Loc.Instance}}"
+                           FontWeight="SemiBold" FontSize="15" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding [Empty_AutomationsHint], Source={x:Static infra:Loc.Instance}}"
+                           Style="{StaticResource MutedLabelStyle}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,14" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="{Binding [Empty_AutomationsPrimaryAction], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"
+                            Command="{Binding OpenTemplateGalleryCommand}" />
+                    <Button Content="{Binding [Empty_AutomationsSecondaryAction], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding CreateRuleCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Skeleton Loader -->
+        <controls:SkeletonLoader Grid.Row="3" VerticalAlignment="Top" Panel.ZIndex="10"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</UserControl>

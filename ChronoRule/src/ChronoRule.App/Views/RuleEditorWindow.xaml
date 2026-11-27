@@ -1,0 +1,1394 @@
+<Window x:Class="ChronoRule.App.Views.RuleEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:ChronoRule.App.Infrastructure"
+        xmlns:ctrl="clr-namespace:ChronoRule.App.Controls"
+        Title="{Binding [Ed_Title], Source={x:Static infra:Loc.Instance}}"
+        Width="1240" Height="880"
+        MinWidth="980" MinHeight="660"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgMainBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <DockPanel LastChildFill="True" Margin="18">
+        <!-- Footer Buttons -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding ValidationError}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="{Binding [Common_Cancel], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="105" />
+                    <Button Content="{Binding [Ed_SaveRule], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" MinWidth="135" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Part 4 Top Studio Bar: Mode Toggle (Classic vs Visual Flow), NLP Assistant & Dry-Run -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,8" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{Binding [Ed_ModeClassicBtn], Source={x:Static infra:Loc.Instance}}"
+                                Command="{Binding SwitchEditorModeCommand}" CommandParameter="Classic"
+                                Margin="0,0,6,0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsClassicEditorMode}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="{Binding [Ed_ModeVisualFlowBtn], Source={x:Static infra:Loc.Instance}}"
+                                Command="{Binding SwitchEditorModeCommand}" CommandParameter="Visual">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsVisualFlowMode}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="9,4">
+                        <TextBlock Text="{Binding FlowDesigner.DiagnosticsBadgeText}" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="{Binding [Diag_RefreshBtn], Source={x:Static infra:Loc.Instance}}"
+                                Style="{StaticResource ChipButtonStyle}" Command="{Binding RefreshLiveDiagnosticsCommand}" Margin="0,0,6,0" />
+                        <Button Content="{Binding [Ed_SimulateDryRunBtn], Source={x:Static infra:Loc.Instance}}"
+                                Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DryRunSimulateCommand}"
+                                Visibility="{Binding HasSimulatorService, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Natural Language Draft Generator -->
+            <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,8">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [Nlp_BarLabel], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="2" Text="{Binding NlpPrompt, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="{Binding [Nlp_PlaceholderHint], Source={x:Static infra:Loc.Instance}}" />
+                        <Button Grid.Column="4" Content="{Binding [Nlp_GenerateBtn], Source={x:Static infra:Loc.Instance}}"
+                                Style="{StaticResource ChipButtonStyle}" Command="{Binding GenerateFromNlpCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding NlpFeedbackText}" Style="{StaticResource MutedLabelStyle}"
+                               TextWrapping="Wrap" Margin="0,4,0,0"
+                               Visibility="{Binding NlpFeedbackText, Converter={StaticResource NullToVis}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="345" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Editor Surface (Visual Flow or Classic) -->
+            <Grid Grid.Column="0">
+                <!-- Visual Flow Designer Mode -->
+                <ctrl:VisualFlowCanvas DataContext="{Binding FlowDesigner}"
+                                       Visibility="{Binding DataContext.IsVisualFlowMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+
+                <!-- Classic Editor Mode -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding IsClassicEditorMode, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                <!-- 1. General -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Ed_Sec1], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Ed_RuleName], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding [Ed_Cooldown], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding CooldownSeconds, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding [Ed_Priority], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding Priority, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding [Ed_Description], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+
+                        <WrapPanel>
+                            <CheckBox Content="{Binding [Ed_RuleEnabled], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding IsEnabled}" Margin="0,0,18,4" />
+                            <CheckBox Content="{Binding [Ed_StopOnError], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding StopOnActionError}" Margin="0,0,18,4" />
+                            <CheckBox Content="{Binding [Ed_IgnoreQuietHours], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding IgnoreQuietHours}" Margin="0,0,18,4" />
+                            <CheckBox Content="{Binding [Ed_BypassRateLimit], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding BypassGlobalRateLimit}" Margin="0,0,0,4" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Trigger (CUANDO) -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Ed_Sec2], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <ComboBox ItemsSource="{Binding TriggerTypes}"
+                                  SelectedItem="{Binding SelectedTriggerOption}"
+                                  DisplayMemberPath="Label"
+                                  Margin="0,0,0,10" />
+
+                        <!-- Schedule Trigger -->
+                        <StackPanel Visibility="{Binding IsScheduleTrigger, Converter={StaticResource BoolToVis}}">
+                            <WrapPanel Margin="0,0,0,8">
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding [Ed_ScheduleTime], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding ScheduleTimeText, UpdateSourceTrigger=PropertyChanged}" Width="90" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding [Ed_Recurrence], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding Recurrences}"
+                                              SelectedItem="{Binding SelectedRecurrenceOption}"
+                                              DisplayMemberPath="Label"
+                                              Width="145" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Ed_OneTimeDate], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <DatePicker SelectedDate="{Binding OneTimeDate}" Width="135" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding [Ed_WeeklyDays], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4" />
+                            <WrapPanel>
+                                <CheckBox Content="{Binding [Day_Mon], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigMon}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Tue], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigTue}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Wed], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigWed}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Thu], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigThu}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Fri], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigFri}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Sat], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigSat}" Margin="0,0,10,0" />
+                                <CheckBox Content="{Binding [Day_Sun], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding TrigSun}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- App / Window / Tab Trigger -->
+                        <StackPanel Visibility="{Binding IsAppOrTabTrigger, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,8" Margin="0,0,0,10"
+                                    Visibility="{Binding HasWindowDetector, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Ed_OpenTabsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox ItemsSource="{Binding OpenWindows}"
+                                                  SelectedItem="{Binding SelectedOpenWindow}"
+                                                  DisplayMemberPath="DisplaySummary" />
+                                        <Button Grid.Column="1" Content="{Binding [Ed_RefreshOpenTabs], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshOpenWindowsCommand}" Margin="6,0,0,0" />
+                                        <Button Grid.Column="2" Content="{Binding [Ed_UseSelectedTab], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource ChipButtonStyle}" Command="{Binding ApplySelectedTabToTriggerCommand}" Margin="6,0,0,0" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{Binding [Ed_ProcessNameHint], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <TextBox Text="{Binding TriggerTargetProcess, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" />
+
+                            <StackPanel Visibility="{Binding SupportsTriggerTabMatching, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Ed_TabTitleOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding TriggerTargetWindowTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Ed_TitleMatchMode], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding TitleMatchModes}"
+                                                  SelectedItem="{Binding SelectedTriggerTitleMatchOption}"
+                                                  DisplayMemberPath="Label" Margin="0,4,0,8" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding [Ed_TabIdOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding TriggerTargetTabId, UpdateSourceTrigger=PropertyChanged}"
+                                         FontFamily="Consolas, Courier New" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Threshold Trigger -->
+                        <StackPanel Visibility="{Binding IsThresholdTrigger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource MutedLabelStyle}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedLabelStyle}">
+                                        <Setter Property="Text" Value="{Binding [Ed_ThresholdMinutes], Source={x:Static infra:Loc.Instance}}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDailyActiveTrigger}" Value="True">
+                                                <Setter Property="Text" Value="{Binding [Ed_DailyActiveThreshold], Source={x:Static infra:Loc.Instance}}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBox Text="{Binding TriggerThresholdMinutes, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Periodic Interval Trigger -->
+                        <StackPanel Visibility="{Binding IsPeriodicTrigger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Ed_IntervalMinutes], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <TextBox Text="{Binding TriggerIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Activity Resumed Trigger -->
+                        <StackPanel Visibility="{Binding IsResumeTrigger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Ed_ResumeIdleMinutes], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <TextBox Text="{Binding TriggerResumeIdleMinutes, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Part 3: Wi-Fi Trigger -->
+                        <Grid Visibility="{Binding IsWifiTrigger, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Ed_WifiModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding WifiTriggerModes}" SelectedItem="{Binding SelectedTriggerWifiModeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding [Ed_WifiSsidLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding TriggerTargetWifiSsid, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Part 3: Battery / Power Trigger -->
+                        <WrapPanel Visibility="{Binding IsBatteryTrigger, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,18,0">
+                                <TextBlock Text="{Binding [Ed_BatteryThresholdLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding TriggerBatteryPercentThreshold, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <CheckBox Content="{Binding [Ed_RequirePluggedIn], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding TriggerRequirePluggedIn}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                        </WrapPanel>
+
+                        <!-- Part 3: External Monitor Trigger -->
+                        <CheckBox Content="{Binding [Ed_RequireExternalMonitor], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding TriggerRequireExternalMonitor}"
+                                  Visibility="{Binding IsMonitorTrigger, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- Part 3: Audio Device Trigger -->
+                        <StackPanel Visibility="{Binding IsAudioTrigger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Ed_AudioModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding AudioTriggerModes}" SelectedItem="{Binding SelectedTriggerAudioModeOption}" DisplayMemberPath="Label" Width="260" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Part 3: Session Lock Trigger -->
+                        <CheckBox Content="{Binding [Ed_SessionLockedCheck], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding TriggerSessionLocked}"
+                                  Visibility="{Binding IsSessionLockTrigger, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- Part 3: USB / Clipboard info hints -->
+                        <TextBlock Text="{Binding [Ed_UsbTriggerHint], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap"
+                                   Visibility="{Binding IsUsbTrigger, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="{Binding [Ed_ClipboardTriggerHint], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap"
+                                   Visibility="{Binding IsClipboardTrigger, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- Part 3: Watched Folder Trigger -->
+                        <Grid Visibility="{Binding IsWatchedFolderTrigger, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Ed_WatchedFolderLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding TriggerWatchedFolderPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Bottom" Margin="6,0,0,0" Click="BrowseWatchedFolder_Click" />
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="{Binding [Ed_WatchedExtLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding TriggerWatchedFileExtension, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Part 3: Camera / Microphone Trigger -->
+                        <WrapPanel Visibility="{Binding IsMediaTrigger, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,18,0">
+                                <TextBlock Text="{Binding [Ed_MediaKindLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding MediaDeviceKinds}" SelectedItem="{Binding SelectedTriggerMediaKindOption}" DisplayMemberPath="Label" Width="210" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <CheckBox Content="{Binding [Ed_MediaExpectActive], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding TriggerMediaExpectActive}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                        </WrapPanel>
+
+                        <!-- Part 3: Context Profile Changed Trigger -->
+                        <StackPanel Visibility="{Binding IsProfileTrigger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Ed_TargetContextProfile], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding AvailableContextProfiles}" SelectedItem="{Binding SelectedTriggerContextProfile}" DisplayMemberPath="Name" Width="280" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Part 4: Plugin Event Trigger -->
+                        <StackPanel Visibility="{Binding IsPluginTrigger, Converter={StaticResource BoolToVis}}">
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Ed_PluginSelectLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding ApprovedPlugins}" SelectedItem="{Binding SelectedTriggerPlugin}" DisplayMemberPath="Manifest.Name" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding [Ed_PluginComponentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding AvailableTriggerPluginComponents}" SelectedItem="{Binding SelectedTriggerPluginComponent}" DisplayMemberPath="DisplayName" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding [Ed_PluginParamsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <TextBox Text="{Binding TriggerPluginParamsText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Conditions (SI) -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding [Ed_Sec3], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [Ed_CondMatchModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox ItemsSource="{Binding ConditionMatchModes}"
+                                          SelectedItem="{Binding SelectedConditionMatchModeOption}"
+                                          DisplayMemberPath="Label" Width="210" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Conditions}" Margin="0,0,0,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <Button Grid.Column="1" Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="7,2"
+                                                    Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Style="{StaticResource SubtlePanelStyle}">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,8">
+                                    <ComboBox ItemsSource="{Binding ConditionTypes}"
+                                              SelectedItem="{Binding SelectedConditionOption}"
+                                              DisplayMemberPath="Label"
+                                              Width="280" Margin="0,0,12,0" />
+                                    <CheckBox Content="{Binding [Ed_NegateCondition], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewConditionNegate}" VerticalAlignment="Center" />
+                                </WrapPanel>
+
+                                <WrapPanel Visibility="{Binding IsConditionTimeRange, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBox Text="{Binding NewConditionStartTime}" Width="80" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding [Ed_TimeTo], Source={x:Static infra:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBox Text="{Binding NewConditionEndTime}" Width="80" />
+                                </WrapPanel>
+
+                                <StackPanel Visibility="{Binding IsConditionDaysOfWeek, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_AllowedDays], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4" />
+                                    <WrapPanel>
+                                        <CheckBox Content="{Binding [Day_Mon], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondMon}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Tue], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondTue}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Wed], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondWed}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Thu], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondThu}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Fri], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondFri}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Sat], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondSat}" Margin="0,0,10,0" />
+                                        <CheckBox Content="{Binding [Day_Sun], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CondSun}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding IsConditionProcess, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedLabelStyle}">
+                                                <Setter Property="Text" Value="{Binding [Ed_CondProcessHint], Source={x:Static infra:Loc.Instance}}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsConditionAnyProcess}" Value="True">
+                                                        <Setter Property="Text" Value="{Binding [Ed_ProcessListHint], Source={x:Static infra:Loc.Instance}}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox Text="{Binding NewConditionProcess, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <!-- Tab Title & Unique ID Condition Fields + Open Tab Picker -->
+                                <StackPanel Visibility="{Binding IsConditionTabMatching, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,8" Visibility="{Binding HasWindowDetector, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox ItemsSource="{Binding OpenWindows}"
+                                                  SelectedItem="{Binding SelectedOpenWindow}"
+                                                  DisplayMemberPath="DisplaySummary" />
+                                        <Button Grid.Column="1" Content="{Binding [Ed_UseSelectedTab], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource ChipButtonStyle}" Command="{Binding ApplySelectedTabToConditionCommand}" Margin="6,0,0,0" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_TabTitleOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewConditionWindowTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_TitleMatchMode], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding TitleMatchModes}"
+                                                      SelectedItem="{Binding SelectedConditionTitleMatchOption}"
+                                                      DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_TabIdOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewConditionTabId, UpdateSourceTrigger=PropertyChanged}"
+                                             FontFamily="Consolas, Courier New" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <CheckBox Content="{Binding [Ed_CondMustBeIdle], Source={x:Static infra:Loc.Instance}}"
+                                          IsChecked="{Binding NewConditionExpectedIdle}"
+                                          Visibility="{Binding IsConditionIdle, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8" />
+
+                                <StackPanel Visibility="{Binding IsConditionMinMinutes, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_CondMinMinutes], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4" />
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <TextBox Text="{Binding NewConditionMinMinutes}" Width="100" Margin="0,0,14,0" />
+                                        <CheckBox Content="{Binding [Ed_DailyMinCompareAtLeast], Source={x:Static infra:Loc.Instance}}"
+                                                  IsChecked="{Binding NewConditionMatchAtLeast}"
+                                                  Visibility="{Binding IsConditionDailyMinutes, Converter={StaticResource BoolToVis}}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <!-- Variable Condition Fields -->
+                                <Grid Visibility="{Binding IsConditionVariable, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Ed_VarScope], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding VariableScopes}" SelectedItem="{Binding SelectedConditionVarScopeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Ed_VarKey], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewConditionVarKey, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding [Ed_VarOperator], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding VariableCompareOperators}" SelectedItem="{Binding SelectedConditionVarOperatorOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="{Binding [Ed_VarExpectedValue], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewConditionVarExpectedValue, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Last Step Succeeded Condition -->
+                                <StackPanel Visibility="{Binding IsConditionLastStep, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_CondStepIdFilter], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewConditionStepIdFilter, UpdateSourceTrigger=PropertyChanged}" Width="220" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3: Context & Environment Conditions -->
+                                <StackPanel Visibility="{Binding IsConditionContextProfile, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_TargetContextProfile], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding AvailableContextProfiles}" SelectedItem="{Binding SelectedConditionContextProfile}" DisplayMemberPath="Name" Width="260" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding IsConditionWifi, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_WifiSsidLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewConditionWifiSsid, UpdateSourceTrigger=PropertyChanged}" Width="260" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <WrapPanel Visibility="{Binding IsConditionBattery, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding [Ed_BatteryThresholdLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewConditionBatteryPercent, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <CheckBox Content="{Binding [Ed_RequirePluggedIn], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewConditionExpectPluggedIn}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <StackPanel Visibility="{Binding IsConditionMedia, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_MediaKindLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding MediaDeviceKinds}" SelectedItem="{Binding SelectedConditionMediaKindOption}" DisplayMemberPath="Label" Width="210" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 4: Plugin Condition -->
+                                <StackPanel Visibility="{Binding IsConditionPlugin, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_PluginSelectLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding ApprovedPlugins}" SelectedItem="{Binding SelectedConditionPlugin}" DisplayMemberPath="Manifest.Name" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_PluginComponentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding AvailableConditionPluginComponents}" SelectedItem="{Binding SelectedConditionPluginComponent}" DisplayMemberPath="DisplayName" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_PluginParamsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewConditionPluginParamsText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <WrapPanel>
+                                    <Button Content="{Binding [Ed_AddCondition], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddConditionCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{Binding [Ed_AddCondToFlowStep], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource ChipButtonStyle}" Command="{Binding AddConditionToFlowStepCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Actions (ENTONCES) & Finally Block -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Ed_Sec4], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+
+                        <ItemsControl ItemsSource="{Binding Actions}" Margin="0,0,0,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <Button Content="▲" Style="{StaticResource SecondaryButtonStyle}" Padding="6,2" Margin="0,0,4,0"
+                                                        Command="{Binding DataContext.MoveActionUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="▼" Style="{StaticResource SecondaryButtonStyle}" Padding="6,2" Margin="0,0,4,0"
+                                                        Command="{Binding DataContext.MoveActionDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="7,2"
+                                                        Command="{Binding DataContext.RemoveActionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Style="{StaticResource SubtlePanelStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="290" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox ItemsSource="{Binding ActionTypes}"
+                                              SelectedItem="{Binding SelectedActionOption}"
+                                              DisplayMemberPath="Label" />
+                                    <TextBox Grid.Column="2" Text="{Binding NewActionStepId, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="{Binding [Ed_StepIdTooltip], Source={x:Static infra:Loc.Instance}}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding [Ed_PlaceholderHint], Source={x:Static infra:Loc.Instance}}"
+                                               Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
+
+                                <!-- Open / Close App -->
+                                <StackPanel Visibility="{Binding IsActionApp, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_ExeOrProcess], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <Grid Margin="0,4,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding NewActionExecutable, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" Click="BrowseExecutable_Click" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_OptionalArgs], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionArguments, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6" />
+                                    <CheckBox Content="{Binding [Ed_AllowForceKill], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewActionAllowForceKill}"
+                                              Visibility="{Binding IsActionAllowForceOption, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+
+                                <!-- Window / Tab Control Actions -->
+                                <StackPanel Visibility="{Binding IsActionWindowControl, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,8" Visibility="{Binding HasWindowDetector, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox ItemsSource="{Binding OpenWindows}"
+                                                  SelectedItem="{Binding SelectedOpenWindow}"
+                                                  DisplayMemberPath="DisplaySummary" />
+                                        <Button Grid.Column="1" Content="{Binding [Ed_UseSelectedTab], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource ChipButtonStyle}" Command="{Binding ApplySelectedTabToActionCommand}" Margin="6,0,0,0" />
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding [Ed_ProcessNameHint], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionExecutable, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6" />
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_TabTitleOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewActionWindowTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_TitleMatchMode], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding TitleMatchModes}"
+                                                      SelectedItem="{Binding SelectedActionTitleMatchOption}"
+                                                      DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding [Ed_TabIdOptional], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionTabId, UpdateSourceTrigger=PropertyChanged}"
+                                             FontFamily="Consolas, Courier New" Margin="0,4,0,6" />
+
+                                    <CheckBox Content="{Binding [Ed_AllowForceKill], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewActionAllowForceKill}"
+                                              Visibility="{Binding IsActionAllowForceOption, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+
+                                <!-- Open Folder -->
+                                <StackPanel Visibility="{Binding IsActionFolder, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_FolderPath], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding NewActionFolderPath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" Click="BrowseFolder_Click" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Open URL -->
+                                <StackPanel Visibility="{Binding IsActionUrl, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_UrlLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Show Notification -->
+                                <StackPanel Visibility="{Binding IsActionNotification, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_NotifTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNotificationTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6" />
+                                    <TextBlock Text="{Binding [Ed_NotifMessage], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNotificationMessage, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Wait Delay -->
+                                <StackPanel Visibility="{Binding IsActionDelay, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_DelaySeconds], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionDelaySeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Custom Command -->
+                                <StackPanel Visibility="{Binding IsActionCustomCommand, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_CmdWarning], Source={x:Static infra:Loc.Instance}}"
+                                               Foreground="{DynamicResource WarningBrush}" FontSize="11.5" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding [Ed_CmdLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionCommandText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6" />
+                                    <CheckBox Content="{Binding [Ed_RequireConfirmation], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewActionRequireConfirmation}" />
+                                </StackPanel>
+
+                                <!-- Copy To Clipboard -->
+                                <StackPanel Visibility="{Binding IsActionClipboard, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_ClipboardText], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionClipboardText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Write Note To File -->
+                                <StackPanel Visibility="{Binding IsActionWriteNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_NoteFileName], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNoteFileName, UpdateSourceTrigger=PropertyChanged}" Width="240" HorizontalAlignment="Left" Margin="0,4,0,6" />
+                                    <TextBlock Text="{Binding [Ed_NoteContent], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNoteContent, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Play System Sound -->
+                                <TextBlock Text="{Binding [Ed_SoundHint], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}"
+                                           Visibility="{Binding IsActionPlaySound, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,0,0,8" />
+
+                                <!-- Trigger Chained Rule -->
+                                <StackPanel Visibility="{Binding IsActionTriggerRule, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_TargetRuleLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding AvailableTargetRules}"
+                                              SelectedItem="{Binding SelectedTargetRule}"
+                                              DisplayMemberPath="Name"
+                                              Width="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Set Variable / Increment Counter -->
+                                <Grid Visibility="{Binding IsActionVariable, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Ed_VarScope], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding VariableScopes}" SelectedItem="{Binding SelectedActionVarScopeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Ed_VarKey], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionVarKey, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding [Ed_VarType], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding VariableDataTypes}" SelectedItem="{Binding SelectedActionVarDataTypeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="{Binding [Ed_VarOperation], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding VariableOperations}" SelectedItem="{Binding SelectedActionVarOperationOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="8">
+                                        <TextBlock Text="{Binding [Ed_VarValue], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionVarValue, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Reset Daily State -->
+                                <TextBlock Text="{Binding [Ed_ResetDailyHint], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}"
+                                           Visibility="{Binding IsActionResetDaily, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,0,0,8" />
+
+                                <!-- Part 3 System: Volume -->
+                                <WrapPanel Visibility="{Binding IsActionVolume, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding [Ed_VolumePercentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionVolumePercent, UpdateSourceTrigger=PropertyChanged}" Width="90" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <CheckBox Content="{Binding [Ed_VolumeMuteCheck], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewActionVolumeMute}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <!-- Part 3 System: Brightness -->
+                                <StackPanel Visibility="{Binding IsActionBrightness, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_BrightnessPercentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionBrightnessPercent, UpdateSourceTrigger=PropertyChanged}" Width="90" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 System: Power Plan -->
+                                <StackPanel Visibility="{Binding IsActionPowerPlan, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_PowerPlanLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding PowerPlanModes}" SelectedItem="{Binding SelectedActionPowerPlanOption}" DisplayMemberPath="Label" Width="250" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 System: Focus Assist -->
+                                <CheckBox Content="{Binding [Ed_FocusAssistEnableCheck], Source={x:Static infra:Loc.Instance}}"
+                                          IsChecked="{Binding NewActionFocusAssistEnable}"
+                                          Visibility="{Binding IsActionFocusAssist, Converter={StaticResource BoolToVis}}"
+                                          Margin="0,0,0,8" />
+
+                                <!-- Part 3 System: Virtual Desktop -->
+                                <StackPanel Visibility="{Binding IsActionVirtualDesktop, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_VirtualDesktopDirLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding VirtualDesktopDirections}" SelectedItem="{Binding SelectedActionDesktopDirectionOption}" DisplayMemberPath="Label" Width="230" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Window Layout: Monitor Index / Layout Preset -->
+                                <StackPanel Visibility="{Binding IsActionMonitorIndex, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_TargetMonitorIndexLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionMonitorIndex, UpdateSourceTrigger=PropertyChanged}" Width="90" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding IsActionWindowLayout, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_WindowLayoutPresetLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding WindowLayoutPresets}" SelectedItem="{Binding SelectedActionWindowLayoutOption}" DisplayMemberPath="Label" Width="250" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Files: Move / Copy -->
+                                <StackPanel Visibility="{Binding IsActionFileTransfer, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_SourceFilePath], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <Grid Margin="0,4,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding NewActionSourceFilePath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" Click="BrowseSourceFile_Click" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_DestinationPath], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding NewActionDestinationPath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" Click="BrowseDestinationFolder_Click" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Part 3 Files: Rename -->
+                                <StackPanel Visibility="{Binding IsActionRenameFile, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_SourceFilePath], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <Grid Margin="0,4,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding NewActionSourceFilePath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0" Click="BrowseSourceFile_Click" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_RenamePatternLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionRenamePattern, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Files: Clean Temp Hours -->
+                                <StackPanel Visibility="{Binding IsActionCleanTemp, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_CleanTempHoursLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionCleanMaxAgeHours, UpdateSourceTrigger=PropertyChanged}" Width="110" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Network: VPN -->
+                                <WrapPanel Visibility="{Binding IsActionVpn, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding [Ed_VpnNameLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionVpnName, UpdateSourceTrigger=PropertyChanged}" Width="240" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <CheckBox Content="{Binding [Ed_VpnDisconnectCheck], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding NewActionVpnDisconnect}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <!-- Part 3 Network: Site Block -->
+                                <Grid Visibility="{Binding IsActionSiteBlock, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="110" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Ed_BlockedDomainsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionBlockedDomains, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Ed_NetworkBlockModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding NetworkBlockActions}" SelectedItem="{Binding SelectedActionNetworkBlockOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding [Ed_BlockDurationMinLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewActionBlockDurationMinutes, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Part 3 Comms: Webhook -->
+                                <StackPanel Visibility="{Binding IsActionWebhook, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_WebhookUrlLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionWebhookUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6" />
+                                    <TextBlock Text="{Binding [Ed_WebhookPayloadLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionWebhookPayload, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas, Courier New" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Comms: Email Summary -->
+                                <StackPanel Visibility="{Binding IsActionEmail, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_EmailRecipientLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewActionEmailRecipient, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_EmailSubjectLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewActionEmailSubject, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_EmailBodyLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionEmailBody, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Comms: Calendar Event (.ics) -->
+                                <StackPanel Visibility="{Binding IsActionCalendar, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="140" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_CalendarTitleLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewActionCalendarTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_CalendarDurationLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewActionCalendarDurationMinutes, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_NoteContent], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNoteContent, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Text: Daily Journal Template -->
+                                <StackPanel Visibility="{Binding IsActionDailyJournal, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_JournalTemplateLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionNoteContent, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Context Profile Switch -->
+                                <StackPanel Visibility="{Binding IsActionSwitchProfile, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_TargetContextProfile], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding AvailableContextProfiles}" SelectedItem="{Binding SelectedActionContextProfile}" DisplayMemberPath="Name" Width="280" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 4: Plugin Action -->
+                                <StackPanel Visibility="{Binding IsActionPlugin, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Ed_PluginSelectLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding ApprovedPlugins}" SelectedItem="{Binding SelectedActionPlugin}" DisplayMemberPath="Manifest.Name" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding [Ed_PluginComponentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding AvailableActionPluginComponents}" SelectedItem="{Binding SelectedActionPluginComponent}" DisplayMemberPath="DisplayName" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding [Ed_PluginParamsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                    <TextBox Text="{Binding NewActionPluginParamsText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Part 3 Simple Actions Hint -->
+                                <TextBlock Text="{Binding [Ed_SimpleActionHint], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}"
+                                           Visibility="{Binding IsActionSimpleNoParam, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,0,0,8" />
+
+                                <WrapPanel>
+                                    <Button Content="{Binding [Ed_AddAction], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddActionCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{Binding [Ed_AddFinallyAction], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource ChipButtonStyle}" Command="{Binding AddFinallyActionCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. Branching Flow Builder & Retries/Fallback -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Ed_Sec5Flow], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                                <TextBlock Text="{Binding [Ed_FlowSubtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{Binding [Ed_FlowImportActionsBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource ChipButtonStyle}" Command="{Binding ConvertActionsToFlowCommand}" Margin="0,0,6,0" />
+                                <Button Content="{Binding [Ed_FlowClearBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFlowCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox ItemsSource="{Binding FlowTreeItems}"
+                                 SelectedItem="{Binding SelectedFlowDisplayItem}"
+                                 MaxHeight="210"
+                                 Margin="0,0,0,10"
+                                 Visibility="{Binding HasFlowSteps, Converter={StaticResource BoolToVis}}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="9,6" Margin="{Binding IndentMargin}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding BranchBadge}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding HeaderText}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Medium" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding DetailText}" Style="{StaticResource MutedLabelStyle}" FontSize="11" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="7,2" Margin="8,0,0,0"
+                                                    Command="{Binding DataContext.RemoveFlowStepCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border Style="{StaticResource SubtlePanelStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Ed_FlowStepType], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding FlowStepTypes}" SelectedItem="{Binding SelectedFlowStepTypeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Ed_FlowInsertWhere], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding FlowInsertTargets}" SelectedItem="{Binding SelectedFlowInsertTargetOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="{Binding [Ed_FlowLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding NewFlowLabel, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Retry + Exponential Backoff + Fallback Route -->
+                                <StackPanel Visibility="{Binding IsFlowActionStep, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <StackPanel Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding [Ed_FlowRetries], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewFlowRetryCount}" Width="80" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding [Ed_FlowRetryDelay], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewFlowRetryDelaySeconds}" Width="80" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <CheckBox Content="{Binding [Ed_FlowExpBackoff], Source={x:Static infra:Loc.Instance}}"
+                                                  IsChecked="{Binding NewFlowUseExponentialBackoff}" VerticalAlignment="Bottom" Margin="0,0,14,4" />
+                                        <CheckBox Content="{Binding [Ed_FlowEnableFallback], Source={x:Static infra:Loc.Instance}}"
+                                                  IsChecked="{Binding NewFlowEnableFallback}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                    </WrapPanel>
+                                    <Grid Visibility="{Binding NewFlowEnableFallback, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox ItemsSource="{Binding ActionTypes}" SelectedItem="{Binding SelectedFlowFallbackTypeOption}" DisplayMemberPath="Label" />
+                                        <TextBox Grid.Column="2" Text="{Binding NewFlowFallbackTarget, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="{Binding [Ed_FlowFallbackTargetHint], Source={x:Static infra:Loc.Instance}}" />
+                                        <TextBox Grid.Column="4" Text="{Binding NewFlowFallbackMessage, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="{Binding [Ed_FlowFallbackMsgHint], Source={x:Static infra:Loc.Instance}}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Branch/Loop/Wait Condition settings -->
+                                <StackPanel Visibility="{Binding IsFlowConditionStep, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <StackPanel Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding [Ed_CondMatchModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <ComboBox ItemsSource="{Binding ConditionMatchModes}" SelectedItem="{Binding SelectedFlowConditionMatchModeOption}" DisplayMemberPath="Label" Width="210" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding IsFlowLoopStep, Converter={StaticResource BoolToVis}}" Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding [Ed_FlowMaxIter], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewFlowMaxIterations}" Width="80" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding IsFlowLoopStep, Converter={StaticResource BoolToVis}}" Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding [Ed_FlowLoopInterval], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewFlowLoopIntervalSeconds}" Width="80" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding IsFlowWaitStep, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding [Ed_FlowWaitTimeout], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                            <TextBox Text="{Binding NewFlowWaitTimeoutSeconds}" Width="90" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </WrapPanel>
+                                    <ItemsControl ItemsSource="{Binding StagedFlowConditions}" Margin="0,0,0,4">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource BgCardBrush}" CornerRadius="4" Padding="6,3" Margin="0,0,0,3">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="6,1"
+                                                                Command="{Binding DataContext.RemoveStagedFlowConditionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <Button Content="{Binding [Ed_FlowAddStepBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddFlowStepCommand}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 6. Finally Actions Block -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Ed_Sec6Finally], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{Binding [Ed_FinallySubtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,8" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding FinallyActions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <Button Grid.Column="1" Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="7,2"
+                                                    Command="{Binding DataContext.RemoveFinallyActionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Right Panel: Live Plain-Language Explanation & Validation Summary -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right"
+                                    Content="{Binding [Ed_PreviewRefreshBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}"
+                                    Command="{Binding RefreshLivePreviewCommand}"
+                                    Padding="8,4" FontSize="11" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="{StaticResource Icon_Sparkles}"
+                                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="{Binding [Ed_PreviewPanelTitle], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource SectionTitleStyle}" FontSize="14.5" TextWrapping="Wrap" Margin="0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Security & Readiness Status Badge -->
+                        <Border CornerRadius="8" Padding="10,8" Margin="0,0,0,12" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LiveValidation.HasWarnings}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LiveValidation.IsValid}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="{Binding LiveValidation.StatusSummary}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Viewbox Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="{StaticResource Icon_Shield}"
+                                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.9"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding LiveSecurityRiskDisplay}" Style="{StaticResource MutedLabelStyle}" FontSize="11.5" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Plain-Language Breakdown -->
+                        <TextBlock Text="{Binding [Ed_PreviewPlainHeading], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding LiveNarrative.RuleTitle}" FontWeight="SemiBold" FontSize="13.5"
+                                           TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+
+                                <TextBlock Text="{Binding [Ed_PreviewTriggerLbl], Source={x:Static infra:Loc.Instance}}"
+                                           FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="{Binding LiveNarrative.TriggerSentence}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,8" />
+
+                                <TextBlock Text="{Binding [Ed_PreviewConditionsLbl], Source={x:Static infra:Loc.Instance}}"
+                                           FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="{Binding LiveNarrative.ConditionsSentence}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,8" />
+
+                                <TextBlock Text="{Binding [Ed_PreviewStepsLbl], Source={x:Static infra:Loc.Instance}}"
+                                           FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                <ItemsControl ItemsSource="{Binding LiveStepSentences}" Margin="0,2,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <StackPanel Visibility="{Binding HasFinallySentence, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding [Ed_PreviewFinallyLbl], Source={x:Static infra:Loc.Instance}}"
+                                               FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                    <TextBlock Text="{Binding LiveNarrative.FinallySentence}" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding [Ed_PreviewSafeguardsLbl], Source={x:Static infra:Loc.Instance}}"
+                                           FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding LiveNarrative.SafeguardsSentence}" TextWrapping="Wrap"
+                                           Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Live Validation & Diagnostics Feed -->
+                        <TextBlock Text="{Binding [Ed_PreviewValidationHeading], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="10"
+                                Visibility="{Binding LiveValidationIssues.Count, Converter={StaticResource ZeroToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="{StaticResource Icon_Check}"
+                                              Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="{Binding [Ed_PreviewNoIssues], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding LiveValidationIssues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="9,7" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource WarningBrush}" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}"
+                                                       FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            <TextBlock Text="{Binding Suggestion}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                       Visibility="{Binding Suggestion, Converter={StaticResource NullToVis}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

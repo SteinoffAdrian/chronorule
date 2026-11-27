@@ -1,0 +1,1092 @@
+<UserControl x:Class="ChronoRule.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ChronoRule.App.Infrastructure">
+    <DockPanel LastChildFill="True">
+        <!-- Sticky Footer -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource PrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="{Binding [Set_ResetDefaults], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetDefaultsCommand}" Margin="0,0,8,0" />
+                    <Button Content="{Binding [Set_SaveButton], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveSettingsCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="{Binding [Set_Title], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding [Set_Subtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- 1. Language, Dark-First Theme, Style Profile & Granular Visual Customization -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardAppearanceTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+
+                        <!-- Row 1: Language, Color Mode, Style Profile -->
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_LanguageLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguageOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,5,0">
+                                <TextBlock Text="{Binding [Set_ThemeModeLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding SelectedThemeModeOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_StyleProfileLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding StyleProfiles}" SelectedItem="{Binding SelectedStyleProfileOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <!-- Row 2: Accent Preset, Visual Density, Corner Style -->
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_AccentPresetLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding AccentPresets}" SelectedItem="{Binding SelectedAccentPresetOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,5,0">
+                                <TextBlock Text="{Binding [Set_UiDensityLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding UiDensities}" SelectedItem="{Binding SelectedUiDensityOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_CornerStyleLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding CornerStyles}" SelectedItem="{Binding SelectedCornerStyleOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <!-- Row 3: Border Contrast, Font Scale, Custom Hex Swatches -->
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_BorderContrastLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding BorderContrasts}" SelectedItem="{Binding SelectedBorderContrastOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,5,0">
+                                <TextBlock Text="{Binding [Set_FontScaleLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding FontScales}" SelectedItem="{Binding SelectedFontScaleOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_CustomAccentLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding CustomAccentHex, UpdateSourceTrigger=PropertyChanged}"
+                                         FontFamily="Consolas, Courier New" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <!-- Quick Accent Color Swatches -->
+                        <ItemsControl ItemsSource="{Binding QuickAccentHexSwatches}" Margin="0,0,0,10">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectQuickAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{Binding}"
+                                            Width="26" Height="26" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{Binding Converter={StaticResource HexToBrush}}"
+                                                        BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                        BorderThickness="1.5"
+                                                        CornerRadius="6" />
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <CheckBox Content="{Binding [Set_CompactSidebar], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding CompactSidebar}" Margin="0,2,0,4" />
+                        <CheckBox Content="{Binding [Set_PowerSavingMode], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding PowerSavingMode}" FontWeight="SemiBold" Margin="0,2,0,4" />
+                        <CheckBox Content="{Binding [Set_DisableVisualEffects], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding DisableVisualEffects}" Margin="0,2,0,4" />
+                        <CheckBox Content="{Binding [Set_RespectReducedMotion], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding RespectSystemReducedMotion}" Margin="0,2,0,10" />
+
+                        <TextBlock Text="{Binding [Set_AdaptiveContrastHint], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="12,10" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding [Set_ReopenOnboardingDesc], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <Button Grid.Column="1" Content="{Binding [Set_ReopenOnboardingBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding ReopenOnboardingCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Live Adaptive Contrast & Style Preview -->
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_StylePreviewTitle], Source={x:Static infra:Loc.Instance}}"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding [Set_StylePreviewDesc], Source={x:Static infra:Loc.Instance}}"
+                                               Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <Border Background="{DynamicResource AccentSoftBrush}"
+                                            BorderBrush="{DynamicResource PrimaryBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}"
+                                            Padding="10,6" Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding [App_VersionBadge], Source={x:Static infra:Loc.Instance}}"
+                                                   Foreground="{DynamicResource TextFeedbackInfoBrush}"
+                                                   infra:AdaptiveContrast.AutoForeground="True"
+                                                   FontWeight="SemiBold" FontSize="12" />
+                                    </Border>
+                                    <Button Content="{Binding [Set_StylePreviewBtn], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource PrimaryButtonStyle}" IsHitTestVisible="False" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Daily Productivity & Everyday Behavior -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardProductivityTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_DailyGoalLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding DailyFocusGoalMinutes}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,5,0">
+                                <TextBlock Text="{Binding [Set_BreakReminderLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding BreakReminderMinutes}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_DeepFocusThresholdLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding DeepFocusThresholdMinutes}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <CheckBox Content="{Binding [Set_EnableBreakReminder], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding EnableBreakReminder}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_ConfirmBeforeExit], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding ConfirmBeforeExit}" Margin="0,4,0,10" />
+
+                        <TextBlock Text="{Binding [Set_CategoryFocusWeightsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding CategoryFocusWeights}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="62" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding CategoryName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="2" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                                Value="{Binding Weight}" VerticalAlignment="Center" Margin="8,0,10,0" />
+                                        <TextBox Grid.Column="2" Text="{Binding Weight, StringFormat=F1, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Monitoring & Privacy -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardMonitoringTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_IntervalMs], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding MonitoringIntervalMs}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="{Binding [Set_IdleThreshold], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding IdleThresholdSeconds}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <CheckBox Content="{Binding [Set_UseEventHooks], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding UseEventDrivenMonitoring}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_ExcludeIdle], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding ExcludeIdleFromStatistics}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_RecordIdleSep], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding RecordIdleSeparately}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_CaptureTitles], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding CaptureWindowTitles}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_CountOnlyMode], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding CountOnlyMode}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_EncryptTitles], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding EncryptWindowTitles}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_GuestModeToggle], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding IsGuestMode}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" Margin="0,4,0,10" />
+
+                        <TextBlock Text="{Binding [Set_PrivacyKeywords], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                        <Grid Margin="0,4,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding PrivacyTitleExclusionRules, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding [Set_PrivacyKeywordsHint], Source={x:Static infra:Loc.Instance}}" />
+                            <Button Grid.Column="1" Content="{Binding [Set_ScrubTitlesBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource DangerButtonStyle}" Command="{Binding ScrubSavedTitlesCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock Text="{Binding [Set_PrivacyKeywordsHint], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                        <UniformGrid Columns="2" Margin="0,4,0,0">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_AutoArchiveDays], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AutoArchiveDays}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <CheckBox Content="{Binding [Set_AutoCompactDb], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoCompactDatabase}" VerticalAlignment="Bottom" Margin="12,0,0,6" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Background & Notifications -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardBackgroundTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <CheckBox Content="{Binding [Set_StartWithWin], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding StartWithWindows}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_MinimizeToTray], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding MinimizeToTray}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_EnableNotifs], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding EnableNotifications}" Margin="0,4" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. Security, Quiet Hours, Rate Limits, Panic Hotkey & Undo -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardSecurityTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_DefaultCooldown], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding DefaultRuleCooldownSeconds}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="{Binding [Set_MaxRecursion], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding MaxAutomationRecursionDepth}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_MaxNotifsPerHour], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding MaxNotificationsPerHour}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="{Binding [Set_MaxExecsPerMinute], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding MaxRuleExecutionsPerMinute}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <CheckBox Content="{Binding [Set_QuietHoursEnabled], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding QuietHoursEnabled}" Margin="0,2,0,6" />
+                        <UniformGrid Columns="2" Margin="0,0,0,10" Visibility="{Binding QuietHoursEnabled, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_QuietHoursStart], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding QuietHoursStart}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="{Binding [Set_QuietHoursEnd], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding QuietHoursEnd}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <CheckBox Content="{Binding [Set_PanicHotkeyEnabled], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding PanicHotkeyEnabled}" Margin="0,2,0,6" />
+                        <UniformGrid Columns="2" Margin="0,0,0,10" Visibility="{Binding PanicHotkeyEnabled, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding [Set_PanicModifiers], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding PanicHotkeyModifiers}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="{Binding [Set_PanicKey], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding PanicHotkeyKey}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="160" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{Binding [Set_UndoEnabled], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding UndoEnabled}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding [Set_UndoWindowMin], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding UndoWindowMinutes}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox Content="{Binding [Set_ConfirmDestructive], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding ConfirmDestructiveActions}" Margin="0,4" />
+                        <CheckBox Content="{Binding [Set_AllowCustomCmd], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding AllowCustomCommands}" Foreground="{DynamicResource DangerBrush}" Margin="0,4" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 5b. Automation Variables & Daily State -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasVariableService, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding [Set_CardVariablesTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="{Binding [Set_ResetDailyVarsBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}" Command="{Binding ResetDailyVariablesCommand}" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding VariableScopes}" SelectedItem="{Binding SelectedVarScopeOption}" DisplayMemberPath="Label" />
+                            <TextBox Grid.Column="2" Text="{Binding NewVarKey, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding [Ed_VarKey], Source={x:Static infra:Loc.Instance}}" />
+                            <ComboBox Grid.Column="4" ItemsSource="{Binding VariableDataTypes}" SelectedItem="{Binding SelectedVarDataTypeOption}" DisplayMemberPath="Label" />
+                            <TextBox Grid.Column="6" Text="{Binding NewVarValue, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding [Ed_VarValue], Source={x:Static infra:Loc.Instance}}" />
+                            <Button Grid.Column="8" Content="{Binding [Set_SaveVarBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveVariableCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Variables}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="95" />
+                                                <ColumnDefinition Width="180" />
+                                                <ColumnDefinition Width="95" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Scope, Converter={StaticResource EnumDisplay}}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Key}" FontFamily="Consolas, Courier New" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding DataType, Converter={StaticResource EnumDisplay}}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Value}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <Button Grid.Column="4" Content="✕" Style="{StaticResource DangerButtonStyle}" Padding="7,2"
+                                                    Command="{Binding DataContext.DeleteVariableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 6. Categories Management -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardCategoriesTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <WrapPanel Margin="0,0,0,10">
+                            <TextBox Text="{Binding NewCategoryName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding [Set_NewCatPlaceholder], Source={x:Static infra:Loc.Instance}}"
+                                     Width="210" Margin="0,0,8,0" />
+                            <TextBox Text="{Binding NewCategoryColor, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,0,8,0" />
+                            <Button Content="{Binding [Set_AddCategory], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddCategoryCommand}" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Categories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="12" Height="12" Fill="{Binding ColorHex, Converter={StaticResource HexToBrush}}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="2" Content="{Binding [Common_Delete], Source={x:Static infra:Loc.Instance}}"
+                                                    Style="{StaticResource DangerButtonStyle}" Padding="8,3"
+                                                    IsEnabled="{Binding IsDefault, Converter={StaticResource InverseBool}}"
+                                                    Command="{Binding DataContext.DeleteCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7. Backups, Restore Preview, 2-PC Folder Sync & Export -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardBackupTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+
+                        <!-- Scheduled Auto Backup Settings -->
+                        <CheckBox Content="{Binding [Set_AutoBackupEnabled], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding AutoBackupEnabled}" Margin="0,2,0,6" />
+                        <CheckBox Content="{Binding [Set_IncludeHistoryBackup], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding IncludeHistoryInBackup}" Margin="0,2,0,10" />
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_AutoBackupHours], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AutoBackupIntervalHours}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,5,0">
+                                <TextBlock Text="{Binding [Set_MaxBackupRetention], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding MaxBackupRetentionCount}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_BackupPassphrase], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding BackupPassphrase, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="{Binding [Set_CreateBackupBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateBackupCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_RestoreBackupBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PreviewBackupForRestoreCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_ExportJson], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportJsonCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_ImportJson], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportJsonCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_ExportCsv], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportCsvCommand}" Margin="0,0,0,4" />
+                        </WrapPanel>
+
+                        <!-- Inline Restore Preview Box -->
+                        <Border Style="{StaticResource FeedbackBannerStyle}" Margin="0,0,0,12"
+                                Visibility="{Binding HasBackupPreview, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_PreviewTitle], Source={x:Static infra:Loc.Instance}}"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource TextFeedbackInfoBrush}" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding PreviewSummaryText}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextFeedbackInfoBrush}" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding PreviewWarningsText}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource WarningBrush}" FontWeight="Medium" Margin="0,0,0,8" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{Binding [Set_ConfirmRestoreBtn], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ConfirmRestoreBackupCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{Binding [Set_CancelRestoreBtn], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelBackupPreviewCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Two-PC Folder Sync -->
+                        <TextBlock Text="{Binding [Set_SyncFolderLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                        <Grid Margin="0,4,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding SyncFolderPath, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Grid.Column="1" Content="{Binding [Set_BrowseFolderBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding BrowseSyncFolderCommand}" Margin="8,0,0,0" />
+                            <Button Grid.Column="2" Content="{Binding [Set_SyncNowBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncNowCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                        <CheckBox Content="{Binding [Set_AutoSyncEnabled], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding AutoSyncEnabled}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="{Binding [Set_StorageDirLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                        <Grid Margin="0,4,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding StorageDirectory, Mode=OneWay}" IsReadOnly="True" Background="{DynamicResource BgSubtleSurfaceBrush}" />
+                            <Button Grid.Column="1" Content="{Binding [Set_OpenFolder], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenStorageFolderCommand}" Margin="8,0,0,0" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding [Set_LogsDirLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding LogDirectory, Mode=OneWay}" IsReadOnly="True" Background="{DynamicResource BgSubtleSurfaceBrush}" />
+                            <Button Grid.Column="1" Content="{Binding [Set_OpenLogs], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7b. ChronoRule Health Panel -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardHealthTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="4" Margin="0,0,0,10">
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthCpu], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthCpuText}" FontWeight="Bold" FontSize="15" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="4,0,4,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthRam], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthRamText}" FontWeight="Bold" FontSize="14" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="4,0,4,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthDbSize], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthDbSizeText}" FontWeight="Bold" FontSize="14" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthLatency], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthLatencyText}" FontWeight="Bold" FontSize="14" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,12">
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthHookMode], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthHookModeText}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="4,0,4,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthPower], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthPowerText}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SubtlePanelStyle}" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Set_HealthSessionsCount], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                    <TextBlock Text="{Binding HealthSessionsCountText}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="{Binding [Set_HealthRefreshBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshHealthCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_HealthCompactBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CompactDatabaseCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_HealthArchiveBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ArchiveHistoryCommand}" Margin="0,0,8,4" />
+                            <Button Content="{Binding [Set_HealthCleanLogsBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CleanLogsCommand}" Margin="0,0,0,4" />
+                        </WrapPanel>
+
+                        <TextBlock Text="{Binding [Set_HealthRecentErrors], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,4" />
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthNoErrors], Source={x:Static infra:Loc.Instance}}"
+                                           Style="{StaticResource MutedLabelStyle}"
+                                           Visibility="{Binding HasRecentErrors, Converter={StaticResource InverseBoolToVis}}" />
+                                <ItemsControl ItemsSource="{Binding RecentErrors}"
+                                              Visibility="{Binding HasRecentErrors, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas, Courier New" FontSize="11.5"
+                                                       Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7c. Context Profiles & Automatic Switching -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasContextProfileService, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_CardProfilesTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                                <TextBlock Text="{Binding ActiveContextProfileName}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox Content="{Binding [Set_AutoSwitchProfiles], Source={x:Static infra:Loc.Instance}}"
+                                          IsChecked="{Binding AutoSwitchContextProfiles}" Margin="0,0,12,0" />
+                                <CheckBox Content="{Binding [Set_FocusAssistEnabled], Source={x:Static infra:Loc.Instance}}"
+                                          IsChecked="{Binding FocusAssistEnabled}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding ContextProfiles}" Margin="0,0,0,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="12" Height="12" Fill="{Binding ColorHex, Converter={StaticResource HexToBrush}}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <Button Content="{Binding [Set_ProfileActivateBtn], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource ChipButtonStyle}" Padding="8,3" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.ActivateProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{Binding [Common_Edit], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.EditProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{Binding [Common_Delete], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource DangerButtonStyle}" Padding="8,3"
+                                                        IsEnabled="{Binding IsDefault, Converter={StaticResource InverseBool}}"
+                                                        Command="{Binding DataContext.DeleteProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Profile Draft Editor -->
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="12">
+                            <StackPanel>
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding [Set_ProfileNameLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="4,0,4,0">
+                                        <TextBlock Text="{Binding [Set_ProfileDescLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding ProfileDescription, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding [Ed_WindowLayoutPresetLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding WindowLayoutPresets}" SelectedItem="{Binding SelectedProfileWindowLayoutOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding [Set_ProfileAutoWifi], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding ProfileAutoWifiSsids, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="4,0,4,0">
+                                        <TextBlock Text="{Binding [Set_ProfileAutoProcs], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <TextBox Text="{Binding ProfileAutoProcessNames, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding [Set_ProfileAutoTime], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                        <Grid Margin="0,4,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Text="{Binding ProfileAutoTimeStart, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBox Grid.Column="2" Text="{Binding ProfileAutoTimeEnd, UpdateSourceTrigger=PropertyChanged}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </UniformGrid>
+
+                                <WrapPanel Margin="0,0,0,8">
+                                    <CheckBox Content="{Binding [Set_ProfileSuppressNotifs], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding ProfileSuppressNotifications}" Margin="0,0,14,4" />
+                                    <CheckBox Content="{Binding [Set_ProfileOnBattery], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding ProfileAutoOnlyOnBattery}" Margin="0,0,14,4" />
+                                    <CheckBox Content="{Binding [Set_ProfileExtMonitor], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding ProfileAutoRequiresExternalMonitor}" Margin="0,0,14,4" />
+                                    <CheckBox Content="{Binding [Set_ProfileCameraMic], Source={x:Static infra:Loc.Instance}}"
+                                              IsChecked="{Binding ProfileAutoCameraOrMicActive}" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{Binding [Set_SaveProfileBtn], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveProfileCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{Binding [Set_NewProfileBtn], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewProfileDraftCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7d. Integrations (Webhook, SMTP, Calendar .ics) -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardIntegrationsTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="{Binding [Set_DefaultWebhookLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding DefaultWebhookUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_CalendarFolderLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding CalendarOutputFolder, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Column="1" Content="{Binding [Common_Browse], Source={x:Static infra:Loc.Instance}}"
+                                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding BrowseCalendarFolderCommand}" Margin="6,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="4" Margin="0,0,0,6">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="{Binding [Set_SmtpHostLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="4,0,4,0">
+                                <TextBlock Text="{Binding [Set_SmtpPortLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="4,0,4,0">
+                                <TextBlock Text="{Binding [Set_SmtpUserLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding SmtpUsername, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{Binding [Set_SmtpFromLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding SmtpFromEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <CheckBox Content="{Binding [Set_SmtpUseSslLabel], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding SmtpUseSsl}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 7e. Plugins (.crplugin.json) Management & Permission Approvals -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasPluginService, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_CardPluginsTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                                <TextBlock Text="{Binding [Set_CardPluginsDesc], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{Binding [Set_CreateSamplePluginBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource ChipButtonStyle}" Command="{Binding CreateSamplePluginCommand}" Margin="0,0,6,0" />
+                                <Button Content="{Binding [Set_OpenPluginsFolderBtn], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenPluginsFolderCommand}" Margin="0,0,6,0" />
+                                <Button Content="{Binding [Common_Refresh], Source={x:Static infra:Loc.Instance}}"
+                                        Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ReloadPluginsCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding PluginsDirectory}" FontFamily="Consolas, Courier New" FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+                        <TextBlock Text="{Binding [Set_NoPluginsFound], Source={x:Static infra:Loc.Instance}}"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   Visibility="{Binding HasPlugins, Converter={StaticResource InverseBoolToVis}}" />
+
+                        <ItemsControl ItemsSource="{Binding Plugins}" Visibility="{Binding HasPlugins, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <WrapPanel Margin="0,0,0,3">
+                                                    <TextBlock Text="{Binding Manifest.Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Manifest.Version}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,8,0" />
+                                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="6,2">
+                                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource PrimaryBrush}" />
+                                                    </Border>
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding Manifest.Description}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding PermissionsSummary}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding ValidationMessage}" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                                                           Visibility="{Binding ValidationMessage, Converter={StaticResource NullToVis}}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="{Binding [Set_ApprovePluginBtn], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource PrimaryButtonStyle}" Padding="9,4" Margin="0,0,6,0"
+                                                        Visibility="{Binding CanApprove, Converter={StaticResource BoolToVis}}"
+                                                        Command="{Binding DataContext.ApprovePluginCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{Binding [Set_RevokePluginBtn], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource DangerButtonStyle}" Padding="9,4" Margin="0,0,6,0"
+                                                        Visibility="{Binding CanRevoke, Converter={StaticResource BoolToVis}}"
+                                                        Command="{Binding DataContext.RevokePluginCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{Binding [Set_RejectPluginBtn], Source={x:Static infra:Loc.Instance}}"
+                                                        Style="{StaticResource SecondaryButtonStyle}" Padding="9,4"
+                                                        Visibility="{Binding CanApprove, Converter={StaticResource BoolToVis}}"
+                                                        Command="{Binding DataContext.RejectPluginCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7f. Local Loopback HTTP API & CLI -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_CardApiCliTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                                <TextBlock Text="{Binding [Set_CardApiCliDesc], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding LocalApiStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Border>
+                        </Grid>
+
+                        <CheckBox Content="{Binding [Set_LocalApiEnable], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding LocalApiEnabled}" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_LocalApiPort], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding LocalApiPort, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding [Set_DryRunDefaultDays], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding DryRunDefaultDays, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding [Set_LocalApiToken], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding LocalApiToken, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas, Courier New" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="5" Content="{Binding [Set_RegenTokenBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RegenerateApiTokenCommand}"
+                                    VerticalAlignment="Bottom" Margin="8,0,0,0" />
+                            <Button Grid.Column="6" Content="{Binding [Set_CopyTokenBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}" Command="{Binding CopyApiTokenCommand}"
+                                    VerticalAlignment="Bottom" Margin="6,0,0,0" />
+                        </Grid>
+
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="9,6">
+                            <TextBlock Text="{Binding [Set_CliUsageHint], Source={x:Static infra:Loc.Instance}}"
+                                       FontFamily="Consolas, Courier New" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7g. Optional External AI Assistant (Off by default) -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardAiTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding [Set_CardAiDesc], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <CheckBox Content="{Binding [Set_EnableExternalAi], Source={x:Static infra:Loc.Instance}}"
+                                  IsChecked="{Binding EnableExternalAiRuleAssistant}" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_AiProvider], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding AiProviders}" SelectedItem="{Binding SelectedAiProviderOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding [Set_AiEndpointUrl], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AiEndpointUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding [Set_AiModelName], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_AiApiKeyLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AiApiKeyInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding AiKeyStatusText}" Style="{StaticResource MutedLabelStyle}"
+                                       VerticalAlignment="Bottom" Margin="10,0,8,6" />
+                            <Button Grid.Column="2" Content="{Binding [Set_AiKeyClearBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearAiApiKeyCommand}"
+                                    VerticalAlignment="Bottom" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 7h. Scheduled Daily & Weekly Usage Reports -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14"
+                        Visibility="{Binding HasUsageReportService, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding [Set_CardAutoReportsTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="{Binding [Set_SendReportNowBtn], Source={x:Static infra:Loc.Instance}}"
+                                    Style="{StaticResource ChipButtonStyle}" Command="{Binding SendReportNowCommand}" />
+                        </Grid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <CheckBox Content="{Binding [Set_AutoDailyReportEnabled], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoDailyReportEnabled}" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_AutoDailyReportTime], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBox Text="{Binding AutoDailyReportTime, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <CheckBox Content="{Binding [Set_AutoWeeklyReportEnabled], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoWeeklyReportEnabled}" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [Set_AutoWeeklyReportDay], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding WeeklyReportDays}" SelectedItem="{Binding SelectedWeeklyReportDayOption}" DisplayMemberPath="Label" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <CheckBox Content="{Binding [Set_AutoReportNotif], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoReportShowNotification}" Margin="0,0,16,4" />
+                            <CheckBox Content="{Binding [Set_AutoReportWebhook], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoReportSendWebhook}" Margin="0,0,16,4" />
+                            <CheckBox Content="{Binding [Set_AutoReportEmail], Source={x:Static infra:Loc.Instance}}"
+                                      IsChecked="{Binding AutoReportSendEmail}" Margin="0,0,0,4" />
+                        </WrapPanel>
+
+                        <StackPanel Visibility="{Binding AutoReportSendEmail, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Set_AutoReportEmailRecipient], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                            <TextBox Text="{Binding AutoReportRecipientEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 8. Global Hotkeys & Keyboard Shortcuts -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Set_CardShortcutsTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{Binding [Set_HotkeyCommandPalette], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CommandPaletteHotkeyEnabled}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding CommandPaletteHotkeyModifiers, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="3" Text="{Binding CommandPaletteHotkeyKey, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{Binding [Set_HotkeyGuestMode], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding GuestModeHotkeyEnabled}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding GuestModeHotkeyModifiers, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="3" Text="{Binding GuestModeHotkeyKey, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{Binding [Set_HotkeyCycleProfile], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding CycleProfileHotkeyEnabled}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding CycleProfileHotkeyModifiers, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="3" Text="{Binding CycleProfileHotkeyKey, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{Binding [Set_HotkeyToggleAutomation], Source={x:Static infra:Loc.Instance}}" IsChecked="{Binding ToggleAutomationHotkeyEnabled}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding ToggleAutomationHotkeyModifiers, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="3" Text="{Binding ToggleAutomationHotkeyKey, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding HotkeyRegistrationStatusText}" Style="{StaticResource MutedLabelStyle}"
+                                   Visibility="{Binding HotkeyRegistrationStatusText, Converter={StaticResource NullToVis}}" Margin="0,0,0,10" TextWrapping="Wrap" />
+
+                        <Border Style="{StaticResource SubtlePanelStyle}">
+                            <TextBlock Text="{Binding [Set_ShortcutsSummary], Source={x:Static infra:Loc.Instance}}"
+                                       Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" LineHeight="20" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,549 @@
+<UserControl x:Class="ChronoRule.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ChronoRule.App.Controls"
+             xmlns:infra="clr-namespace:ChronoRule.App.Infrastructure">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="FocusTodayCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                        <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}"
+                                BorderBrush="{DynamicResource BorderFeedbackInfoBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="7,2">
+                            <TextBlock Text="{Binding Dashboard.TodayFocusScoreDisplay}" FontWeight="Bold" FontSize="12"
+                                       Foreground="{DynamicResource TextFeedbackInfoBrush}"
+                                       infra:AdaptiveContrast.AutoForeground="True" />
+                        </Border>
+                    </Grid>
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="0,0,5,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Stat_DeepBlocksLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.TodayDeepFocusDisplay}" FontWeight="Bold" FontSize="14"
+                                           Foreground="{DynamicResource PrimaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Stat_InterruptionsLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.TodayInterruptionsCount}" FontWeight="Bold" FontSize="14"
+                                           Foreground="{DynamicResource WarningBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="5,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Stat_GoalStreakLabel], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.TodayStreakDisplay}" FontWeight="Bold" FontSize="14"
+                                           Foreground="{DynamicResource SuccessBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <controls:VectorBarTrendControl Points="{Binding Dashboard.SevenDayTrendPoints}" Height="125" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ActiveModeCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="10" Height="10" Fill="{Binding Dashboard.ActiveProfileColorHex, Converter={StaticResource HexToBrush}}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding Dashboard.ActiveProfileName}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding [Dash_ActiveWindowAndTab], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                            <TextBlock Text="{Binding Dashboard.ActiveAppName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Dashboard.ActiveTabDisplay}" Style="{StaticResource MutedLabelStyle}" TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding Dashboard.ActiveTabDisplay, Converter={StaticResource NullToVis}}" />
+                            <TextBlock Text="{Binding Dashboard.ContinuousActivityDisplay}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding [Dash_QuickSwitchProfile], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Dashboard.AvailableContextProfiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,6,6"
+                                        Command="{Binding DataContext.ActivateContextProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding ColorHex, Converter={StaticResource HexToBrush}}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="UpcomingRulesCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                    <ItemsControl ItemsSource="{Binding Dashboard.UpcomingRules}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SubtlePanelStyle}" Padding="9,7" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding RuleName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource MutedLabelStyle}" FontSize="11">
+                                                <Run Text="{Binding NextRunText, Mode=OneWay}" />
+                                                <Run Text=" (" />
+                                                <Run Text="{Binding CountdownText, Mode=OneWay}" />
+                                                <Run Text=")" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="{Binding [Dash_RunRuleNowBtn], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource ChipButtonStyle}" Padding="8,3" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.RunUpcomingRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding [Dash_NoUpcomingRules], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}"
+                               TextWrapping="Wrap" Visibility="{Binding Dashboard.UpcomingRules.Count, Converter={StaticResource ZeroToVis}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="RecentErrorsCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                    <ItemsControl ItemsSource="{Binding Dashboard.RecentDashboardErrors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SubtlePanelStyle}" Padding="8,6" Margin="0,0,0,5">
+                                    <TextBlock Text="{Binding}" FontFamily="Consolas, Courier New" FontSize="11.5"
+                                               Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding [Set_HealthNoErrors], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}"
+                               TextWrapping="Wrap" Visibility="{Binding Dashboard.RecentDashboardErrors.Count, Converter={StaticResource ZeroToVis}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AppHealthCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="0,0,5,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthCpu], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthCpuText}" FontWeight="Bold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthRam], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthRamText}" FontWeight="Bold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="5,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthDbSize], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthDbSizeText}" FontWeight="Bold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <UniformGrid Columns="3">
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="0,0,5,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthLatency], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthLatencyText}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthHookMode], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthHookModeText}" FontWeight="SemiBold" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtlePanelStyle}" Padding="8" Margin="5,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Set_HealthPower], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                                <TextBlock Text="{Binding Dashboard.HealthPowerText}" FontWeight="SemiBold" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="InsightsCardTemplate">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                    <ItemsControl ItemsSource="{Binding Dashboard.TopInsights}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SubtlePanelStyle}" Padding="9,7" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="{Binding AccentHex, Converter={StaticResource HexToBrush}}" CornerRadius="2" />
+                                        <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" FontSize="11" />
+                                        </StackPanel>
+                                        <Button Grid.Column="3" Content="{Binding [Stat_ConvertInsightToRuleBtn], Source={x:Static infra:Loc.Instance}}"
+                                                Style="{StaticResource ChipButtonStyle}" Padding="8,3" VerticalAlignment="Center"
+                                                Visibility="{Binding CanConvertToRule, Converter={StaticResource BoolToVis}}"
+                                                Command="{Binding DataContext.ConvertInsightToRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding [Stat_NoInsightsYet], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}"
+                               TextWrapping="Wrap" Visibility="{Binding Dashboard.TopInsights.Count, Converter={StaticResource ZeroToVis}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <infra:DashboardCardTemplateSelector x:Key="DashboardCardSelector"
+                                             FocusTodayTemplate="{StaticResource FocusTodayCardTemplate}"
+                                             ActiveModeTemplate="{StaticResource ActiveModeCardTemplate}"
+                                             UpcomingRulesTemplate="{StaticResource UpcomingRulesCardTemplate}"
+                                             RecentErrorsTemplate="{StaticResource RecentErrorsCardTemplate}"
+                                             AppHealthTemplate="{StaticResource AppHealthCardTemplate}"
+                                             InsightsTemplate="{StaticResource InsightsCardTemplate}" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [Dash_Title], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding [Dash_Subtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,4,0,0" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button Content="{Binding [Dash_CommandPaletteBtn], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource ChipButtonStyle}" Command="{Binding OpenCommandPaletteCommand}" Margin="0,0,8,4" />
+                    <Button Content="{Binding [Dash_CustomizeCardsBtn], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleCustomizeCardsCommand}" Margin="0,0,8,4" />
+                    <Button Content="{Binding [Dash_CopySummary], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CopySummaryCommand}" Margin="0,0,8,4" />
+                    <Button Content="{Binding [Common_Refresh], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" Margin="0,0,0,4" />
+                </WrapPanel>
+            </Grid>
+
+            <!-- Feedback Banner -->
+            <Border Style="{StaticResource FeedbackBannerStyle}" Margin="0,0,0,14"
+                    Visibility="{Binding FeedbackMessage, Converter={StaticResource NullToVis}}">
+                <TextBlock Text="{Binding FeedbackMessage}" Foreground="{DynamicResource TextFeedbackInfoBrush}" FontSize="12.5" FontWeight="Medium" />
+            </Border>
+
+            <!-- Initial Skeleton Loader -->
+            <controls:SkeletonLoader Visibility="{Binding ShowInitialSkeleton, Converter={StaticResource BoolToVis}}"
+                                     Margin="0,0,0,16" />
+
+            <!-- Card Customization Drawer -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16"
+                    Visibility="{Binding IsCustomizingCards, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding [Dash_CustomizeTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                            <TextBlock Text="{Binding [Dash_CustomizeHint], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{Binding [Dash_ResetCardsBtn], Source={x:Static infra:Loc.Instance}}"
+                                Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetCardLayoutCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding AllCards}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SubtlePanelStyle}" Padding="10,6" Margin="0,0,0,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsVisible}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                        <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.MoveCardUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="{StaticResource Icon_ChevronUp}"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Button>
+                                        <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}"
+                                                Command="{Binding DataContext.MoveCardDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="{StaticResource Icon_ChevronDown}"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI Cards -->
+            <UniformGrid Columns="4" Margin="0,0,0,16">
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_KpiActiveToday], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                        <TextBlock Text="{Binding TodayActiveSeconds, Converter={StaticResource DurationFmt}}"
+                                   FontFamily="{DynamicResource TitleFontFamily}" FontSize="25" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,6,0,2" />
+                        <TextBlock Text="{Binding TodaySessionsDisplay}" Style="{StaticResource MutedLabelStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}" Margin="5,0,5,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_KpiIdleToday], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                        <TextBlock Text="{Binding TodayIdleSeconds, Converter={StaticResource DurationFmt}}"
+                                   FontFamily="{DynamicResource TitleFontFamily}" FontSize="25" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,6,0,2" />
+                        <TextBlock Text="{Binding [Dash_IdleSubtitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}" Margin="5,0,5,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_KpiCurrentSession], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                        <TextBlock Text="{Binding ActiveAppName}" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,8,0,4" />
+                        <TextBlock Text="{Binding ContinuousActivityDisplay}" Style="{StaticResource MutedLabelStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}" Margin="10,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_KpiAutomations], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource KpiLabelStyle}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,2">
+                            <TextBlock Text="{Binding ActiveRulesCount}" FontFamily="{DynamicResource TitleFontFamily}" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                            <TextBlock Text="{Binding TotalRulesDisplay}" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                        </StackPanel>
+                        <TextBlock>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedLabelStyle}">
+                                    <Setter Property="Text" Value="{Binding [Dash_EnginePaused], Source={x:Static infra:Loc.Instance}}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAutomationActive}" Value="True">
+                                            <Setter Property="Text" Value="{Binding [Dash_EngineRunning], Source={x:Static infra:Loc.Instance}}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Daily Goal Progress Card -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="16,13">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [Dash_GoalTitle], Source={x:Static infra:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" />
+                        <TextBlock Grid.Column="1" Text="{Binding DailyGoalText}" FontWeight="SemiBold" FontSize="12.5"
+                                   Foreground="{DynamicResource PrimaryBrush}" />
+                    </Grid>
+                    <ProgressBar Grid.Row="2" Height="8" Minimum="0" Maximum="100" Value="{Binding DailyGoalPercentage}"
+                                 Background="{DynamicResource BgSubtleSurfaceBrush}" BorderThickness="0">
+                        <ProgressBar.Style>
+                            <Style TargetType="ProgressBar">
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDailyGoalReached}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ProgressBar.Style>
+                    </ProgressBar>
+                </Grid>
+            </Border>
+
+            <!-- Customizable Command Center Cards (6 reorderable/toggleable widgets) -->
+            <Grid Margin="-6,0,-6,10">
+                <ItemsControl ItemsSource="{Binding VisibleCards}"
+                              ItemTemplateSelector="{StaticResource DashboardCardSelector}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Grid>
+
+            <!-- Empty Rules Onboarding Prompt -->
+            <Border Style="{StaticResource EmptyStateCardStyle}" Margin="0,0,0,16"
+                    Visibility="{Binding IsDashboardEmptyRules, Converter={StaticResource BoolToVis}}">
+                <StackPanel HorizontalAlignment="Center" MaxWidth="460">
+                    <Viewbox Width="34" Height="34" Stretch="Uniform" Margin="0,0,0,10" HorizontalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="{StaticResource Icon_EmptyRules}"
+                                  Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{Binding [Empty_DashboardRulesTitle], Source={x:Static infra:Loc.Instance}}"
+                               FontWeight="SemiBold" FontSize="14.5" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <Button Content="{Binding [Empty_DashboardRulesAction], Source={x:Static infra:Loc.Instance}}"
+                            Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"
+                            Command="{Binding CreateFirstRuleCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Bottom Two Columns -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Top Apps Today -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_TopAppsTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsControl ItemsSource="{Binding TopApplications}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="6" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="10" Height="10" Fill="{Binding CategoryColorHex, Converter={StaticResource HexToBrush}}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding ApplicationName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding CategoryName, StringFormat= ({0})}" Style="{StaticResource MutedLabelStyle}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding TotalSeconds, Converter={StaticResource DurationFmt}}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        </Grid>
+                                        <ProgressBar Grid.Row="2" Height="7" Minimum="0" Maximum="100" Value="{Binding Percentage}"
+                                                     Foreground="{Binding CategoryColorHex, Converter={StaticResource HexToBrush}}"
+                                                     Background="{DynamicResource BgSubtleSurfaceBrush}" BorderThickness="0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Visibility="{Binding TopApplications.Count, Converter={StaticResource ZeroToVis}}">
+                            <TextBlock Text="{Binding [Dash_NoActivityToday], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding [Empty_DashboardAppsHint], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent Automations -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [Dash_RecentRulesTitle], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource SectionTitleStyle}" />
+                        <DataGrid ItemsSource="{Binding RecentExecutions}" MaxHeight="310">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Binding="{Binding ExecutedAtLocal, StringFormat=HH:mm:ss}" Width="78">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [Dash_ColTime], Source={x:Static infra:Loc.Instance}}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Binding="{Binding RuleName}" Width="*">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [Dash_ColRule], Source={x:Static infra:Loc.Instance}}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Width="105">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="{Binding [Dash_ColStatus], Source={x:Static infra:Loc.Instance}}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Status, Converter={StaticResource StatusToBrush}}" CornerRadius="4" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Status, Converter={StaticResource EnumDisplay}}"
+                                                           Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource ContrastText}}"
+                                                           infra:AdaptiveContrast.AutoForeground="True"
+                                                           FontSize="11" FontWeight="SemiBold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{Binding [Dash_NoExecutionsYet], Source={x:Static infra:Loc.Instance}}" Style="{StaticResource MutedLabelStyle}" Margin="0,10,0,0"
+                                   Visibility="{Binding RecentExecutions.Count, Converter={StaticResource ZeroToVis}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
